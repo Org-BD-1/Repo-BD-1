@@ -20,12 +20,12 @@ public class VulnerableService {
 
     // 2. SQL Injection (CWE-89)
     public void getUserByEmail(String userEmail) throws SQLException {
-        Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/app", "admin", DB_PASSWORD);
-        Statement stmt = conn.createStatement();
-        String query = "SELECT id, name FROM users WHERE email = '" + userEmail + "'";
-        ResultSet rs = stmt.executeQuery(query);
-        while (rs.next()) {
-            System.out.println("User: " + rs.getString("name"));
+        try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/app", "admin", DB_PASSWORD);
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT id, name FROM users WHERE email = '" + userEmail + "'")) {
+            while (rs.next()) {
+                System.out.println("User: " + rs.getString("name"));
+            }
         }
     }
 
