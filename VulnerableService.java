@@ -4,11 +4,15 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.security.spec.KeySpec;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Document;
@@ -44,9 +48,11 @@ public class VulnerableService {
 
     // 5. Weak Cryptographic Hash (CWE-328) & XXE (CWE-611)
     public byte[] hashAndParse(String password, String xmlPath) throws Exception {
-        // Weak hash (MD5)
-        MessageDigest md = MessageDigest.getInstance("MD5");
-        byte[] digest = md.digest(password.getBytes());
+        byte[] salt = new byte[16];
+        SecureRandom.getInstanceStrong().nextBytes(salt);
+        KeySpec spec = new PBEKeySpec(password.toCharArray(), salt, 100000, 256);
+        SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+        byte[] digest = factory.generateSecret(spec).getEncoded();
 
         // XML External Entity (XXE) vulnerability
         DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
